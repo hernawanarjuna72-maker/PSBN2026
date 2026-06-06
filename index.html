@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSB 2026 - Login Sistem</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">🎓</div>
+                <h1>PSB Online 2026</h1>
+                <p>Penerimaan Siswa Baru · Sekolah Unggul Indonesia</p>
+            </div>
+            <div class="role-selection">
+                <h2>👤 Pilih Peran Anda</h2>
+                <div class="role-cards">
+                    <div class="role-card peserta-role" onclick="loginAs('peserta')">
+                        <div class="role-icon">👨‍🎓</div>
+                        <h3>Peserta PSB</h3>
+                        <p>Daftar & pilih 1‑3 sekolah tujuan</p>
+                        <span class="role-badge badge-peserta">Pendaftar</span>
+                    </div>
+                    <div class="role-card operator-role" onclick="loginAs('operator-sekolah')">
+                        <div class="role-icon">🏫</div>
+                        <h3>Operator Sekolah</h3>
+                        <p>Verifikasi berkas peserta</p>
+                        <span class="role-badge badge-operator">Satuan Pendidikan</span>
+                    </div>
+                    <div class="role-card pusat-role" onclick="loginAs('operator-pusat')">
+                        <div class="role-icon">🏛️</div>
+                        <h3>Operator Pusat</h3>
+                        <p>Kelola sekolah & proses seleksi</p>
+                        <span class="role-badge badge-pusat">Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <div class="login-footer">
+                <p>🔒 Sistem PSB Terintegrasi · © 2026</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

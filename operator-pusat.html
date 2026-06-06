@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Pusat | PSB 2026</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body class="dashboard-page pusat-theme">
+    <nav class="navbar pusat-nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <span class="nav-logo">🏛️</span>
+                <div>
+                    <strong>Operator Pusat</strong>
+                    <small>Pengelola & Seleksi Nasional</small>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="btn btn-sm btn-outline-white" onclick="logout()">🚪 Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Statistik -->
+        <div class="stats-row">
+            <div class="stat-box stat-blue"><div class="stat-num" id="totalNasional">0</div><div class="stat-label">Total Pendaftar</div></div>
+            <div class="stat-box stat-green"><div class="stat-num" id="totalDiterimaNasional">0</div><div class="stat-label">Diterima</div></div>
+            <div class="stat-box stat-yellow"><div class="stat-num" id="totalPendingNasional">0</div><div class="stat-label">Pending</div></div>
+            <div class="stat-box stat-red"><div class="stat-num" id="totalDitolakNasional">0</div><div class="stat-label">Ditolak</div></div>
+        </div>
+
+        <!-- Kelola Sekolah -->
+        <div class="card">
+            <div class="card-header pusat-header"><span>🏫</span><h3>Kelola Sekolah</h3></div>
+            <div style="margin-bottom:16px;">
+                <button class="btn btn-success btn-sm" onclick="bukaModalSekolah()">➕ Tambah Sekolah</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Nama</th><th>Alamat</th><th>Kuota</th><th>Pendaftar</th><th>Koordinat</th><th>Aksi</th></tr></thead>
+                    <tbody id="sekolahTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pengaturan Persentase Jalur -->
+        <div class="card">
+            <div class="card-header pusat-header"><span>📊</span><h3>Pengaturan Kuota Jalur</h3></div>
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                <label style="font-weight:600;">Persentase Domisili:</label>
+                <input type="range" id="persentaseDomisili" min="0" max="100" value="30" style="flex:1; min-width:150px;" oninput="updatePersentaseLabel()">
+                <span id="persentaseLabel" style="font-weight:700; min-width:50px;">30%</span>
+                <span style="color:#666;">(Reguler otomatis <span id="persentaseRegulerLabel">70%</span>)</span>
+                <button class="btn btn-primary btn-sm" onclick="simpanPersentase()">💾 Simpan</button>
+            </div>
+            <small style="color:#888;">Kuota per sekolah akan dihitung berdasarkan persentase ini saat seleksi.</small>
+        </div>
+
+        <!-- Proses Seleksi -->
+        <div class="card">
+            <div class="card-header pusat-header"><span>⚙️</span><h3>Proses Seleksi Nasional</h3></div>
+            <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                <button class="btn btn-warning btn-lg" onclick="prosesSeleksi()">🎯 Jalankan Seleksi</button>
+                <small>Seleksi reguler + domisili. Data harus diverifikasi terlebih dahulu.</small>
+            </div>
+        </div>
+
+        <!-- Data Pendaftar Nasional -->
+        <div class="card">
+            <div class="card-header pusat-header"><span>📊</span><h3>Data Pendaftar Nasional</h3></div>
+            <div class="filter-bar">
+                <button class="btn btn-sm btn-outline filter-active" onclick="filterPusatData('semua')">Semua</button>
+                <button class="btn btn-sm btn-outline" onclick="filterPusatData('diterima')">✅ Diterima</button>
+                <button class="btn btn-sm btn-outline" onclick="filterPusatData('ditolak')">❌ Ditolak</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>#</th><th>Nama</th><th>NISN</th><th>Jalur</th><th>Pilihan</th><th>Nilai/Jarak</th><th>Hasil</th><th>Aksi</th></tr></thead>
+                    <tbody id="pusatTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tombol Reset Semua Data -->
+        <div class="card" style="border: 2px solid #ef4444;">
+            <div class="card-header" style="color:#ef4444;"><span>⚠️</span><h3>Bahaya! Reset Semua Data</h3></div>
+            <p style="margin-bottom:12px;">Menghapus seluruh data pendaftar, sekolah, dan pengaturan. Tindakan ini tidak dapat dibatalkan.</p>
+            <button class="btn btn-danger" onclick="resetAllData()">🗑 Reset Semua Data</button>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Sekolah -->
+    <div id="modalSekolah" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width:500px;">
+            <h2>🏫 Data Sekolah</h2>
+            <input type="hidden" id="editIdSekolah">
+            <label>Nama Sekolah</label>
+            <input type="text" id="editNamaSekolah" class="form-control" placeholder="Nama">
+            <label>Alamat</label>
+            <input type="text" id="editAlamatSekolah" class="form-control" placeholder="Alamat">
+            <label>Kuota</label>
+            <input type="number" id="editKuotaSekolah" class="form-control" placeholder="Kuota" min="1">
+            <label>Lokasi (klik peta)</label>
+            <div id="mapSekolah" style="height:250px; margin-bottom:8px;"></div>
+            <div style="font-size:0.85rem; color:#555; margin-bottom:12px;">
+                📍 Koordinat: <strong id="koordinatText">-</strong>
+            </div>
+            <input type="hidden" id="editLatSekolah">
+            <input type="hidden" id="editLngSekolah">
+            <div class="modal-actions">
+                <button class="btn btn-secondary btn-sm" onclick="tutupModalSekolah()">Batal</button>
+                <button class="btn btn-primary btn-sm" onclick="simpanSekolah()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon">✅</span>
+        <span class="toast-msg" id="toastMsg"></span>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => initOperatorPusatPage());
+    </script>
+</body>
+</html>

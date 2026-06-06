@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator Sekolah | Verifikasi Berkas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page operator-theme">
+    <nav class="navbar operator-nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <span class="nav-logo">🏫</span>
+                <div>
+                    <strong>Operator Sekolah</strong>
+                    <small id="sekolahTerpilihLabel">Verifikasi Berkas Peserta</small>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <span class="user-badge operator-badge-nav">🏫 <span id="namaSekolahBadge">-</span></span>
+                <button class="btn btn-sm btn-outline-white" onclick="gantiSekolah()">🔄 Ganti Sekolah</button>
+                <button class="btn btn-sm btn-outline-white" onclick="logout()">🚪 Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="modalPilihSekolah" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h2>🏫 Pilih Sekolah Tempat Bertugas</h2>
+            <select id="pilihSekolahSelect" class="form-control"></select>
+            <div class="modal-actions"><button class="btn btn-primary" onclick="konfirmasiPilihSekolah()">✅ Pilih</button></div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- STATS ROW dengan tambahan box "Diterima di Sekolah Ini" -->
+        <div class="stats-row">
+            <div class="stat-box stat-blue"><div class="stat-num" id="totalPendaftar">0</div><div class="stat-label">Total Pendaftar</div></div>
+            <div class="stat-box stat-yellow"><div class="stat-num" id="pendingVerifikasi">0</div><div class="stat-label">Belum Diverifikasi</div></div>
+            <div class="stat-box stat-green"><div class="stat-num" id="lengkapVerifikasi">0</div><div class="stat-label">Berkas Lengkap</div></div>
+            <div class="stat-box stat-red"><div class="stat-num" id="tolakVerifikasi">0</div><div class="stat-label">Berkas Ditolak</div></div>
+            <div class="stat-box" style="border-left-color: #3b82f6; background: #fff;">
+                <div class="stat-num" id="diterimaDiSekolah">0</div>
+                <div class="stat-label">Diterima di Sekolah Ini</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header operator-header"><span>📋</span><h3>Data Pendaftar</h3></div>
+            <div class="filter-bar">
+                <div class="filter-buttons">
+                    <button class="btn btn-sm btn-outline filter-active" onclick="filterOperatorData('semua')">Semua</button>
+                    <button class="btn btn-sm btn-outline" onclick="filterOperatorData('pending')">⏳ Pending</button>
+                    <button class="btn btn-sm btn-outline" onclick="filterOperatorData('lengkap')">✅ Lengkap</button>
+                    <button class="btn btn-sm btn-outline" onclick="filterOperatorData('tidak_lengkap')">⚠️ Tidak Lengkap</button>
+                    <button class="btn btn-sm btn-outline" onclick="filterOperatorData('tolak')">❌ Ditolak</button>
+                    <button class="btn btn-sm btn-outline" onclick="filterOperatorData('diterima_di_sini')" style="color:#059669; border-color:#059669;">✅ Diterima di sini</button>
+                </div>
+                <input type="text" id="searchInput" placeholder="🔍 Cari..." oninput="searchPendaftar()">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>#</th><th>Nama</th><th>NISN</th><th>Asal Sekolah</th><th>Pilihan</th><th>Nilai</th><th>Verifikasi</th><th>Aksi</th></tr></thead>
+                    <tbody id="operatorTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" id="detailCard" style="display:none;">
+            <div class="card-header operator-header"><span>🔍</span><h3>Detail Peserta</h3></div>
+            <div id="detailContent"></div>
+            <div class="verifikasi-actions">
+                <button class="btn btn-success" onclick="verifikasiBerkas('lengkap')">✅ Berkas Lengkap</button>
+                <button class="btn btn-warning" onclick="verifikasiBerkas('tidak_lengkap')">⚠️ Tidak Lengkap</button>
+                <button class="btn btn-danger" onclick="verifikasiBerkas('tolak')">❌ Tolak Berkas</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon">✅</span>
+        <span class="toast-msg" id="toastMsg"></span>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+
+    <script src="script.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', ()=> initOperatorSekolahPage());</script>
+</body>
+</html>

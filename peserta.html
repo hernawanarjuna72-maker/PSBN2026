@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Peserta | PSB 2026</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body class="dashboard-page peserta-theme">
+    <nav class="navbar peserta-nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <span class="nav-logo">🎓</span>
+                <div>
+                    <strong>Dashboard Peserta</strong>
+                    <small>PSB 2026/2027</small>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <span class="user-badge peserta-badge-nav">Calon Siswa</span>
+                <button class="btn btn-sm btn-outline-white" onclick="logout()">🚪 Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Status Seleksi -->
+        <div class="status-card peserta-status-card">
+            <div class="status-icon">📋</div>
+            <h2>Status Pendaftaran & Hasil Seleksi</h2>
+            <div id="statusDisplay"><p class="empty-message">Anda belum mendaftar.</p></div>
+        </div>
+
+        <!-- Verifikasi Interaktif -->
+        <div class="card" id="cardVerifikasi" style="display:none;">
+            <div class="card-header peserta-header"><span>📋</span><h3>Proses Verifikasi</h3></div>
+            <div id="verifikasiContent"></div>
+        </div>
+
+        <!-- PIN & Countdown -->
+        <div class="card" id="cardPIN" style="display:none;">
+            <div class="card-header peserta-header"><span>🔐</span><h3>PIN Pengiriman Data</h3></div>
+            <div id="pinContent"></div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Form Pendaftaran -->
+            <div class="card">
+                <div class="card-header peserta-header"><span>📝</span><h3>Formulir Pendaftaran</h3></div>
+                <form id="pesertaForm" novalidate>
+                    <!-- Jalur Seleksi -->
+                    <div class="form-group">
+                        <label>Jalur Seleksi <span class="required">*</span></label>
+                        <select id="jalur" required onchange="toggleJalur()">
+                            <option value="">-- Pilih Jalur --</option>
+                            <option value="reguler">Reguler (Nilai Akademik)</option>
+                            <option value="domisili">Domisili</option>
+                        </select>
+                    </div>
+
+                    <!-- Pilihan Sekolah -->
+                    <div class="form-group">
+                        <label>Pilihan Sekolah 1 <span class="required">*</span></label>
+                        <select id="pilihan1" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilihan Sekolah 2 (opsional)</label>
+                        <select id="pilihan2"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilihan Sekolah 3 (opsional)</label>
+                        <select id="pilihan3"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sekolah Verifikasi Berkas <span class="required">*</span></label>
+                        <select id="sekolahVerifikasi" required></select>
+                    </div>
+
+                    <!-- Bagian Domisili -->
+                    <div id="domisiliSection" style="display:none;">
+                        <div class="form-group">
+                            <label>Lokasi Rumah <span class="required">*</span></label>
+                            <div id="mapRumah" style="height: 300px; border-radius:8px;"></div>
+                            <small>Klik pada peta untuk menandai lokasi rumah Anda.</small>
+                            <input type="hidden" id="latRumah">
+                            <input type="hidden" id="lngRumah">
+                        </div>
+                    </div>
+
+                    <!-- Data Diri -->
+                    <div class="form-group">
+                        <label>Nama Lengkap <span class="required">*</span></label>
+                        <input type="text" id="nama" placeholder="Nama sesuai ijazah" required>
+                    </div>
+                    <div class="form-group">
+                        <label>NISN <span class="required">*</span></label>
+                        <input type="text" id="nisn" placeholder="10 digit" maxlength="10" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Tempat Lahir</label><input type="text" id="tempatLahir"></div>
+                        <div class="form-group"><label>Tanggal Lahir</label><input type="date" id="tanggalLahir"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Asal Sekolah <span class="required">*</span></label>
+                        <input type="text" id="asalSekolah" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nilai Rata‑rata UN/SKL <span class="required">*</span></label>
+                        <input type="number" id="nilaiRata" placeholder="0-100" min="0" max="100" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>No. HP <span class="required">*</span></label>
+                        <input type="tel" id="noHp" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="submitBtn">🚀 Daftar Sekarang</button>
+                </form>
+            </div>
+
+            <!-- Informasi Tambahan -->
+            <div class="card">
+                <div class="card-header peserta-header"><span>📢</span><h3>Informasi</h3></div>
+                <div class="info-list">
+                    <div class="info-item"><strong>📅 Jadwal</strong><p>1 Juni – 30 Juli 2026</p></div>
+                    <div class="info-item"><strong>🏫 Sistem Pilihan</strong><p>Pilih 1‑3 sekolah. Seleksi berdasarkan nilai (reguler) atau jarak + nilai (domisili).</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranking (setelah seleksi) -->
+        <div class="card" id="rankingCard" style="display:none;">
+            <div class="card-header peserta-header"><span>📊</span><h3>Peringkat Anda di Setiap Pilihan</h3></div>
+            <div id="rankingContent"></div>
+        </div>
+    </div>
+
+    <!-- Hidden inputs untuk status verifikasi -->
+    <input type="hidden" id="hiddenVerifikasiRequested" value="">
+    <input type="hidden" id="hiddenVerifikasiPin" value="">
+    <input type="hidden" id="hiddenPinGeneratedAt" value="">
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon">✅</span>
+        <span class="toast-msg" id="toastMsg"></span>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', ()=> initPesertaPage());</script>
+</body>
+</html>
